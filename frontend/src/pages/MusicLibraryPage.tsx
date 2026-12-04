@@ -772,7 +772,7 @@ export default function MusicLibraryPage() {
                   >
                     <div className="relative mb-2.5 shadow-lg shadow-black/30 rounded-md overflow-hidden">
                       <MixCover songs={mix.items} fallback={String(mix.title.replace(/\D/g, '') || 'M')} />
-                      <span className="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-violet-500 text-white opacity-100 translate-y-0 lg:opacity-0 lg:translate-y-2 lg:group-hover:opacity-100 lg:group-hover:translate-y-0 flex items-center justify-center shadow-lg transition">
+                      <span className="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-violet-500 text-white opacity-0 group-active:opacity-100 lg:group-hover:opacity-100 flex items-center justify-center shadow-lg transition">
                         <Play size={18} fill="currentColor" className="ml-0.5" />
                       </span>
                     </div>
@@ -811,7 +811,7 @@ export default function MusicLibraryPage() {
             showAllTo="/music/genre/all-languages"
           />
 
-          {(home?.languageShelves || []).slice(0, 6).map((shelf) => (
+          {(home?.languageShelves || []).slice(0, 3).map((shelf) => (
             <SongRail
               key={shelf.language}
               title={shelf.title}

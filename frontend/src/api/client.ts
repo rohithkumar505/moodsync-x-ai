@@ -5,15 +5,29 @@ const API_URL = import.meta.env.VITE_API_URL || '';
 const api = axios.create({
   baseURL: API_URL,
   headers: { 'Content-Type': 'application/json' },
-  timeout: 15000,
+  // Free serverless cold-starts can take 20–40s — never give up early.
+  timeout: 45000,
 });
 
 /** Longer timeout for music search / stream resolution. */
 export const musicApi = axios.create({
   baseURL: API_URL,
   headers: { 'Content-Type': 'application/json' },
-  timeout: 60000,
+  timeout: 90000,
 });
+
+/** Wake the cloud API as soon as the app opens (kills first-request lag). */
+export async function warmApi(): Promise<void> {
+  if (!API_URL) return;
+  for (let i = 0; i < 3; i++) {
+    try {
+      await api.get('/api/health', { timeout: 45000 });
+      return;
+    } catch {
+      await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+    }
+  }
+}
 
 function attachAuth(config: import('axios').InternalAxiosRequestConfig) {
   const token = localStorage.getItem('token');
@@ -34,7 +48,7 @@ export function getApiErrorMessage(error: unknown, fallback: string): string {
       return 'Request timed out. Check your connection and try again.';
     }
     if (!error.response) {
-      return 'Cannot reach the server. Start the backend with: cd backend && source venv/bin/activate && python app.py';
+      return 'Server is waking up — wait a few seconds and try again.';
     }
     if (error.response.status === 401) return 'Invalid email or password';
     if (error.response.status === 409 && !(data && typeof data === 'object' && 'error' in data)) {

@@ -47,6 +47,13 @@ function PlayingVisual({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    // Android APK: skip continuous canvas — biggest GPU drain on WebView.
+    const isNarrow = typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches;
+    if (isNarrow) {
+      const g = canvas.getContext('2d');
+      if (g) g.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
     let disposed = false;
     let t0 = performance.now();
 

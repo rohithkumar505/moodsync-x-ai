@@ -214,33 +214,35 @@ export default function SearchBrowseHub({ preferredLanguage: _preferredLanguage,
 
       <section className="space-y-4">
         <h2 className="text-lg sm:text-xl font-bold">Moods & genres</h2>
-        <BrowseGrid cards={vibes} />
+        <BrowseGrid cards={vibes.slice(0, 8)} />
       </section>
 
       <section className="space-y-4">
         <div>
-          <h2 className="text-lg sm:text-xl font-bold">All languages</h2>
-          <p className="text-xs text-white/40 mt-0.5">
-            {languages.length} catalogs · swipe on phone · every singer & song online
-          </p>
+          <h2 className="text-lg sm:text-xl font-bold">Languages</h2>
+          <p className="text-xs text-white/40 mt-0.5">Swipe for every catalog online</p>
         </div>
         <LanguageRail cards={languages} />
       </section>
 
-      <section className="space-y-4">
-        <h2 className="text-lg sm:text-xl font-bold">Festivals</h2>
-        <BrowseGrid cards={festivals} />
-      </section>
-
-      <section className="space-y-4">
-        <h2 className="text-lg sm:text-xl font-bold">Remixes</h2>
-        <BrowseGrid cards={remix} />
-      </section>
-
-      <section className="space-y-4">
-        <h2 className="text-lg sm:text-xl font-bold">Movie vibes</h2>
-        <BrowseGrid cards={movies} />
-      </section>
+      <details className="group space-y-4">
+        <summary className="list-none cursor-pointer text-sm font-semibold text-white/55 hover:text-white flex items-center gap-2">
+          More to explore
+          <span className="text-xs text-white/35 group-open:hidden">Festivals · Remixes · Movies</span>
+        </summary>
+        <section className="space-y-4 pt-2">
+          <h2 className="text-lg sm:text-xl font-bold">Festivals</h2>
+          <BrowseGrid cards={festivals} />
+        </section>
+        <section className="space-y-4">
+          <h2 className="text-lg sm:text-xl font-bold">Remixes</h2>
+          <BrowseGrid cards={remix} />
+        </section>
+        <section className="space-y-4">
+          <h2 className="text-lg sm:text-xl font-bold">Movie vibes</h2>
+          <BrowseGrid cards={movies} />
+        </section>
+      </details>
     </div>
   );
 }

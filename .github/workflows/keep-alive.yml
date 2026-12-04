@@ -1,0 +1,29 @@
+# Pings the production API every 5 minutes so Vercel cold-starts stay rare.
+# Without this the free serverless function sleeps and the APK feels "dead".
+name: Keep API warm
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Health ping
+        run: |
+          set -e
+          URL="${{ secrets.MOODSYNC_API_URL }}"
+          if [ -z "$URL" ]; then
+            URL="https://moodsync-backend-rohith-kumar-d.vercel.app"
+          fi
+          for i in 1 2 3; do
+            code=$(curl -s -o /tmp/health.json -w "%{http_code}" -m 45 "$URL/api/health" || true)
+            echo "attempt $i → HTTP $code"
+            if [ "$code" = "200" ]; then
+              cat /tmp/health.json
+              exit 0
+            fi
+            sleep 8
+          done
+          echo "API still cold/unhealthy after retries"
+          exit 1

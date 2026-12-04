@@ -172,10 +172,27 @@ function GlobalAudioElement({
 
     const onTime = () => {
       onProgress(audio.currentTime);
+      if ('mediaSession' in navigator && Number.isFinite(audio.duration) && audio.duration > 0) {
+        try {
+          navigator.mediaSession.setPositionState({
+            duration: audio.duration,
+            playbackRate: audio.playbackRate || 1,
+            position: Math.min(audio.currentTime, audio.duration),
+          });
+        } catch {
+          /* WebView may reject mid-seek */
+        }
+      }
     };
     const onMeta = () => onDuration(audio.duration || 0);
-    const onPlay = () => onPlayingChange(true);
-    const onPause = () => onPlayingChange(false);
+    const onPlay = () => {
+      onPlayingChange(true);
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+    };
+    const onPause = () => {
+      onPlayingChange(false);
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+    };
     const onEndedEv = () => onEndedRef.current();
     const onErr = () => {
       if (retryRef.current < 2) {
@@ -207,27 +224,63 @@ function GlobalAudioElement({
 
   useEffect(() => {
     if (!('mediaSession' in navigator) || !song) return;
+    const art = song.imageUrl
+      ? [
+          { src: song.imageUrl, sizes: '96x96', type: 'image/jpeg' },
+          { src: song.imageUrl, sizes: '256x256', type: 'image/jpeg' },
+          { src: song.imageUrl, sizes: '512x512', type: 'image/jpeg' },
+        ]
+      : [];
     navigator.mediaSession.metadata = new MediaMetadata({
       title: song.songName,
       artist: song.artist,
       album: song.album || song.movie || 'MoodSync',
-      artwork: song.imageUrl ? [{ src: song.imageUrl, sizes: '512x512', type: 'image/jpeg' }] : [],
+      artwork: art,
     });
-    navigator.mediaSession.setActionHandler('play', () => {
+    const play = () => {
       userPausedRef.current = false;
       void audioRef.current?.play();
-    });
-    navigator.mediaSession.setActionHandler('pause', () => {
+      navigator.mediaSession.playbackState = 'playing';
+    };
+    const pause = () => {
       userPausedRef.current = true;
       audioRef.current?.pause();
-    });
+      navigator.mediaSession.playbackState = 'paused';
+    };
+    navigator.mediaSession.setActionHandler('play', play);
+    navigator.mediaSession.setActionHandler('pause', pause);
     navigator.mediaSession.setActionHandler('previoustrack', () => onPrevRef.current());
     navigator.mediaSession.setActionHandler('nexttrack', () => onNextRef.current());
+    navigator.mediaSession.setActionHandler('stop', pause);
+    try {
+      navigator.mediaSession.setActionHandler('seekto', (details) => {
+        const audio = audioRef.current;
+        if (!audio || details.seekTime == null) return;
+        audio.currentTime = details.seekTime;
+        try {
+          navigator.mediaSession.setPositionState({
+            duration: audio.duration || 0,
+            playbackRate: audio.playbackRate || 1,
+            position: audio.currentTime || 0,
+          });
+        } catch {
+          /* some WebViews reject incomplete position state */
+        }
+      });
+    } catch {
+      /* seekto unsupported */
+    }
     return () => {
       navigator.mediaSession.setActionHandler('play', null);
       navigator.mediaSession.setActionHandler('pause', null);
       navigator.mediaSession.setActionHandler('previoustrack', null);
       navigator.mediaSession.setActionHandler('nexttrack', null);
+      navigator.mediaSession.setActionHandler('stop', null);
+      try {
+        navigator.mediaSession.setActionHandler('seekto', null);
+      } catch {
+        /* ignore */
+      }
     };
   }, [song, audioRef, userPausedRef]);
 

@@ -6,11 +6,17 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   server: {
     androidScheme: 'https',
-    // Backend runs on http (LAN / local) inside the app build
     cleartext: true,
   },
   android: {
     allowMixedContent: true,
+    backgroundColor: '#0a0618',
+  },
+  plugins: {
+    StatusBar: {
+      style: 'DARK',
+      backgroundColor: '#0a0618',
+    },
   },
 };
 

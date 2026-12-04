@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Music2, Sparkles } from 'lucide-react';
+import { Eye, EyeOff, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useAppMode } from '../context/ModeContext';
 import { getApiErrorMessage } from '../api/client';
@@ -115,9 +115,11 @@ export default function LoginPage() {
         />
 
         <div className="relative z-10 flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-violet-500/35 border border-violet-300/40 flex items-center justify-center shadow-lg shadow-violet-900/40">
-            <Music2 size={22} className="text-violet-100" />
-          </div>
+          <img
+            src="/icons/icon-192.png"
+            alt="MoodSync"
+            className="w-11 h-11 rounded-xl shadow-lg shadow-violet-900/40 object-cover"
+          />
           <span className="text-lg font-semibold tracking-tight">MoodSync X AI</span>
         </div>
 
@@ -140,9 +142,11 @@ export default function LoginPage() {
         <div className="w-full max-w-[420px] mx-auto auth-panel-rise my-auto">
           {/* Mobile brand hero */}
           <div className="lg:hidden mb-7 text-center">
-            <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500/40 to-fuchsia-500/30 border border-white/20 flex items-center justify-center shadow-xl shadow-violet-900/50 mb-4">
-              <Music2 size={26} className="text-violet-100" />
-            </div>
+            <img
+              src="/icons/icon-192.png"
+              alt="MoodSync"
+              className="mx-auto w-16 h-16 rounded-2xl shadow-xl shadow-violet-900/50 mb-4 object-cover"
+            />
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-violet-300/80 mb-1.5">
               MoodSync X AI
             </p>

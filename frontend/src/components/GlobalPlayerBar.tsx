@@ -277,11 +277,20 @@ export default function GlobalPlayerBar() {
             playerBarVisible ? 'mobile-player-dock-expanded' : 'mobile-player-dock-mini'
           }`}
         >
-          {/* Thin live progress — Spotify mini structure */}
-          <div className="absolute left-0 right-0 top-0 h-[2px] bg-white/10 overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-violet-400 to-fuchsia-400"
-              style={{ width: `${pct}%` }}
+          {/* Seekable mini progress — Spotify-style */}
+          <div className="absolute left-0 right-0 top-0 h-3 -mt-1 z-10 flex items-end">
+            <input
+              type="range"
+              min={0}
+              max={duration || 0}
+              step={0.1}
+              value={progress}
+              onChange={(e) => seekTo(Number(e.target.value))}
+              className="ms-scrubber w-full h-3"
+              style={{
+                background: `linear-gradient(to right, rgb(196 181 253) ${pct}%, rgba(255,255,255,0.18) ${pct}%)`,
+              }}
+              aria-label="Seek"
             />
           </div>
 
@@ -322,21 +331,6 @@ export default function GlobalPlayerBar() {
                 <DownloadSongButton song={current} size={18} />
                 <button
                   type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    togglePlay();
-                  }}
-                  className="w-11 h-11 rounded-full bg-white text-neutral-900 flex items-center justify-center shrink-0 active:scale-95 touch-manipulation shadow-md"
-                  aria-label={playing ? 'Pause' : 'Play'}
-                >
-                  {playing ? (
-                    <Pause size={18} fill="currentColor" />
-                  ) : (
-                    <Play size={18} fill="currentColor" className="ml-0.5" />
-                  )}
-                </button>
-                <button
-                  type="button"
                   onClick={hidePlayerBar}
                   className="min-h-11 min-w-10 inline-flex items-center justify-center rounded-lg active:bg-white/10 text-white/60 touch-manipulation"
                   aria-label="Collapse player"
@@ -345,12 +339,31 @@ export default function GlobalPlayerBar() {
                 </button>
               </div>
 
-              <div className="flex items-center gap-1.5 px-0.5">
+              <div className="px-1">
+                <input
+                  type="range"
+                  min={0}
+                  max={duration || 0}
+                  step={0.1}
+                  value={progress}
+                  onChange={(e) => seekTo(Number(e.target.value))}
+                  className="ms-scrubber w-full"
+                  style={{
+                    background: `linear-gradient(to right, rgb(196 181 253) ${pct}%, rgba(255,255,255,0.18) ${pct}%)`,
+                  }}
+                  aria-label="Seek"
+                />
+                <div className="flex justify-between text-[10px] text-white/45 tabular-nums mt-1">
+                  <span>{formatTime(progress)}</span>
+                  <span>{audioLoading ? '…' : formatTime(duration)}</span>
+                </div>
+              </div>
+              <div className="flex items-center justify-between px-1">
                 <button
                   type="button"
                   onClick={toggleShuffle}
                   className={`min-h-10 min-w-10 inline-flex items-center justify-center touch-manipulation ${
-                    shuffle ? 'text-violet-300' : 'text-white/40'
+                    shuffle ? 'text-violet-300' : 'text-white/35'
                   }`}
                   aria-label="Shuffle"
                 >
@@ -360,54 +373,49 @@ export default function GlobalPlayerBar() {
                   type="button"
                   onClick={playPrev}
                   disabled={queueIndex === 0}
-                  className="min-h-10 min-w-10 inline-flex items-center justify-center text-white disabled:opacity-30 touch-manipulation"
+                  className="min-h-11 min-w-11 inline-flex items-center justify-center text-white disabled:opacity-30 touch-manipulation"
                   aria-label="Previous"
                 >
-                  <SkipBack size={18} fill="currentColor" />
+                  <SkipBack size={22} fill="currentColor" />
                 </button>
-                <div className="flex-1 min-w-0 px-0.5">
-                  <input
-                    type="range"
-                    min={0}
-                    max={duration || 0}
-                    step={0.1}
-                    value={progress}
-                    onChange={(e) => seekTo(Number(e.target.value))}
-                    className="ms-scrubber w-full"
-                    style={{
-                      background: `linear-gradient(to right, rgb(196 181 253) ${pct}%, rgba(255,255,255,0.18) ${pct}%)`,
-                    }}
-                    aria-label="Seek"
-                  />
-                  <div className="flex justify-between text-[10px] text-white/40 tabular-nums mt-0.5">
-                    <span>{formatTime(progress)}</span>
-                    <span>{audioLoading ? '…' : formatTime(duration)}</span>
-                  </div>
-                </div>
+                <button
+                  type="button"
+                  onClick={togglePlay}
+                  className="w-12 h-12 rounded-full bg-white text-neutral-900 flex items-center justify-center shrink-0 active:scale-95 touch-manipulation shadow-md"
+                  aria-label={playing ? 'Pause' : 'Play'}
+                >
+                  {playing ? (
+                    <Pause size={22} fill="currentColor" />
+                  ) : (
+                    <Play size={22} fill="currentColor" className="ml-0.5" />
+                  )}
+                </button>
                 <button
                   type="button"
                   onClick={playNext}
                   disabled={!canNext}
-                  className="min-h-10 min-w-10 inline-flex items-center justify-center text-white disabled:opacity-30 touch-manipulation"
+                  className="min-h-11 min-w-11 inline-flex items-center justify-center text-white disabled:opacity-30 touch-manipulation"
                   aria-label="Next"
                 >
-                  <SkipForward size={18} fill="currentColor" />
+                  <SkipForward size={22} fill="currentColor" />
                 </button>
                 <button
                   type="button"
                   onClick={cycleRepeat}
                   className={`min-h-10 min-w-10 inline-flex items-center justify-center touch-manipulation ${
-                    repeat !== 'off' ? 'text-violet-300' : 'text-white/40'
+                    repeat !== 'off' ? 'text-violet-300' : 'text-white/35'
                   }`}
                   aria-label="Repeat"
                 >
                   {repeat === 'one' ? <Repeat1 size={16} /> : <Repeat size={16} />}
                 </button>
+              </div>
+              <div className="flex justify-end px-1 -mt-1">
                 <button
                   type="button"
                   onClick={() => setQueueOpen(!queueOpen)}
-                  className={`min-h-10 min-w-10 inline-flex items-center justify-center touch-manipulation ${
-                    queueOpen ? 'text-violet-300' : 'text-white/40'
+                  className={`min-h-9 min-w-9 inline-flex items-center justify-center touch-manipulation ${
+                    queueOpen ? 'text-violet-300' : 'text-white/35'
                   }`}
                   aria-label="Queue"
                 >
